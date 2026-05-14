@@ -20,6 +20,9 @@ service Cluster {
     rpc ExportUser (ExportClusterUserReq) returns (ExportClusterUserResp);
     rpc DeleteUser (DeleteClusterUserReq) returns (google.protobuf.Empty);
     rpc SearchConfig (SearchConfigRequest) returns (SearchConfigResponse);
+    rpc GetConfigDump (google.protobuf.Empty) returns (ClusterConfigDump);
+    rpc DiffConfig (ClusterConfigDiffRequest) returns (ClusterConfigDiffResponse);
+    rpc ApplyConfig (ClusterConfigApplyRequest) returns (ClusterConfigApplyResponse);
 }
 
 message ClusterStatus{
@@ -151,4 +154,53 @@ message ConfigParam {
 
 message SearchConfigResponse {
     repeated ConfigParam params = 1;
+}
+
+message ClusterConfigOption {
+    string who = 1;
+    string name = 2;
+    string value = 3;
+    string level = 4;
+    string mask = 5;
+    string section = 6;
+    bool can_update_at_runtime = 7;
+}
+
+message ClusterConfigDump {
+    repeated ClusterConfigOption options = 1;
+}
+
+message ClusterConfigDiffRequest {
+    repeated ClusterConfigOption desired = 1;
+    bool prune = 2;
+}
+
+message ClusterConfigApplyRequest {
+    repeated ClusterConfigOption desired = 1;
+    bool prune = 2;
+    optional bool dry_run = 3;
+}
+
+message ClusterConfigChange {
+    enum Operation {
+        NOOP = 0;
+        SET = 1;
+        RM = 2;
+    }
+
+    Operation op = 1;
+    ClusterConfigOption current = 2;
+    ClusterConfigOption desired = 3;
+    string permission_required = 4;
+    bool applied = 5;
+    string error = 6;
+}
+
+message ClusterConfigDiffResponse {
+    repeated ClusterConfigChange changes = 1;
+}
+
+message ClusterConfigApplyResponse {
+    repeated ClusterConfigChange changes = 1;
+    bool dry_run = 2;
 }

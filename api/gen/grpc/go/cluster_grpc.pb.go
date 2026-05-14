@@ -20,14 +20,17 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	Cluster_GetStatus_FullMethodName    = "/ceph.Cluster/GetStatus"
-	Cluster_UpdateStatus_FullMethodName = "/ceph.Cluster/UpdateStatus"
-	Cluster_GetUsers_FullMethodName     = "/ceph.Cluster/GetUsers"
-	Cluster_UpdateUser_FullMethodName   = "/ceph.Cluster/UpdateUser"
-	Cluster_CreateUser_FullMethodName   = "/ceph.Cluster/CreateUser"
-	Cluster_ExportUser_FullMethodName   = "/ceph.Cluster/ExportUser"
-	Cluster_DeleteUser_FullMethodName   = "/ceph.Cluster/DeleteUser"
-	Cluster_SearchConfig_FullMethodName = "/ceph.Cluster/SearchConfig"
+	Cluster_GetStatus_FullMethodName     = "/ceph.Cluster/GetStatus"
+	Cluster_UpdateStatus_FullMethodName  = "/ceph.Cluster/UpdateStatus"
+	Cluster_GetUsers_FullMethodName      = "/ceph.Cluster/GetUsers"
+	Cluster_UpdateUser_FullMethodName    = "/ceph.Cluster/UpdateUser"
+	Cluster_CreateUser_FullMethodName    = "/ceph.Cluster/CreateUser"
+	Cluster_ExportUser_FullMethodName    = "/ceph.Cluster/ExportUser"
+	Cluster_DeleteUser_FullMethodName    = "/ceph.Cluster/DeleteUser"
+	Cluster_SearchConfig_FullMethodName  = "/ceph.Cluster/SearchConfig"
+	Cluster_GetConfigDump_FullMethodName = "/ceph.Cluster/GetConfigDump"
+	Cluster_DiffConfig_FullMethodName    = "/ceph.Cluster/DiffConfig"
+	Cluster_ApplyConfig_FullMethodName   = "/ceph.Cluster/ApplyConfig"
 )
 
 // ClusterClient is the client API for Cluster service.
@@ -44,6 +47,9 @@ type ClusterClient interface {
 	ExportUser(ctx context.Context, in *ExportClusterUserReq, opts ...grpc.CallOption) (*ExportClusterUserResp, error)
 	DeleteUser(ctx context.Context, in *DeleteClusterUserReq, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	SearchConfig(ctx context.Context, in *SearchConfigRequest, opts ...grpc.CallOption) (*SearchConfigResponse, error)
+	GetConfigDump(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ClusterConfigDump, error)
+	DiffConfig(ctx context.Context, in *ClusterConfigDiffRequest, opts ...grpc.CallOption) (*ClusterConfigDiffResponse, error)
+	ApplyConfig(ctx context.Context, in *ClusterConfigApplyRequest, opts ...grpc.CallOption) (*ClusterConfigApplyResponse, error)
 }
 
 type clusterClient struct {
@@ -126,6 +132,33 @@ func (c *clusterClient) SearchConfig(ctx context.Context, in *SearchConfigReques
 	return out, nil
 }
 
+func (c *clusterClient) GetConfigDump(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ClusterConfigDump, error) {
+	out := new(ClusterConfigDump)
+	err := c.cc.Invoke(ctx, Cluster_GetConfigDump_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *clusterClient) DiffConfig(ctx context.Context, in *ClusterConfigDiffRequest, opts ...grpc.CallOption) (*ClusterConfigDiffResponse, error) {
+	out := new(ClusterConfigDiffResponse)
+	err := c.cc.Invoke(ctx, Cluster_DiffConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *clusterClient) ApplyConfig(ctx context.Context, in *ClusterConfigApplyRequest, opts ...grpc.CallOption) (*ClusterConfigApplyResponse, error) {
+	out := new(ClusterConfigApplyResponse)
+	err := c.cc.Invoke(ctx, Cluster_ApplyConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ClusterServer is the server API for Cluster service.
 // All implementations should embed UnimplementedClusterServer
 // for forward compatibility
@@ -140,6 +173,9 @@ type ClusterServer interface {
 	ExportUser(context.Context, *ExportClusterUserReq) (*ExportClusterUserResp, error)
 	DeleteUser(context.Context, *DeleteClusterUserReq) (*emptypb.Empty, error)
 	SearchConfig(context.Context, *SearchConfigRequest) (*SearchConfigResponse, error)
+	GetConfigDump(context.Context, *emptypb.Empty) (*ClusterConfigDump, error)
+	DiffConfig(context.Context, *ClusterConfigDiffRequest) (*ClusterConfigDiffResponse, error)
+	ApplyConfig(context.Context, *ClusterConfigApplyRequest) (*ClusterConfigApplyResponse, error)
 }
 
 // UnimplementedClusterServer should be embedded to have forward compatible implementations.
@@ -169,6 +205,15 @@ func (UnimplementedClusterServer) DeleteUser(context.Context, *DeleteClusterUser
 }
 func (UnimplementedClusterServer) SearchConfig(context.Context, *SearchConfigRequest) (*SearchConfigResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SearchConfig not implemented")
+}
+func (UnimplementedClusterServer) GetConfigDump(context.Context, *emptypb.Empty) (*ClusterConfigDump, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetConfigDump not implemented")
+}
+func (UnimplementedClusterServer) DiffConfig(context.Context, *ClusterConfigDiffRequest) (*ClusterConfigDiffResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DiffConfig not implemented")
+}
+func (UnimplementedClusterServer) ApplyConfig(context.Context, *ClusterConfigApplyRequest) (*ClusterConfigApplyResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ApplyConfig not implemented")
 }
 
 // UnsafeClusterServer may be embedded to opt out of forward compatibility for this service.
@@ -326,6 +371,60 @@ func _Cluster_SearchConfig_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Cluster_GetConfigDump_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClusterServer).GetConfigDump(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Cluster_GetConfigDump_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClusterServer).GetConfigDump(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Cluster_DiffConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ClusterConfigDiffRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClusterServer).DiffConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Cluster_DiffConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClusterServer).DiffConfig(ctx, req.(*ClusterConfigDiffRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Cluster_ApplyConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ClusterConfigApplyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClusterServer).ApplyConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Cluster_ApplyConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClusterServer).ApplyConfig(ctx, req.(*ClusterConfigApplyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Cluster_ServiceDesc is the grpc.ServiceDesc for Cluster service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -364,6 +463,18 @@ var Cluster_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SearchConfig",
 			Handler:    _Cluster_SearchConfig_Handler,
+		},
+		{
+			MethodName: "GetConfigDump",
+			Handler:    _Cluster_GetConfigDump_Handler,
+		},
+		{
+			MethodName: "DiffConfig",
+			Handler:    _Cluster_DiffConfig_Handler,
+		},
+		{
+			MethodName: "ApplyConfig",
+			Handler:    _Cluster_ApplyConfig_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

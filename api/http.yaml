@@ -25,6 +25,15 @@ http:
       delete: /api/cluster/user/{user_entity}
     - selector: ceph.Cluster.SearchConfig
       get: /api/cluster/config/search
+    - selector: ceph.Cluster.GetConfigDump
+      get: /api/v1/cluster/config/dump
+      response_body: "options"
+    - selector: ceph.Cluster.DiffConfig
+      post: /api/v1/cluster/config/diff
+      body: "*"
+    - selector: ceph.Cluster.ApplyConfig
+      post: /api/v1/cluster/config/apply
+      body: "*"
     # User management
     - selector: ceph.Users.ListUsers
       get: /api/user

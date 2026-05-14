@@ -1183,6 +1183,96 @@
           "Auth"
         ]
       }
+    },
+    "/api/v1/cluster/config/apply": {
+      "post": {
+        "operationId": "Cluster_ApplyConfig",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/cephClusterConfigApplyResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/cephClusterConfigApplyRequest"
+            }
+          }
+        ],
+        "tags": [
+          "Cluster"
+        ]
+      }
+    },
+    "/api/v1/cluster/config/diff": {
+      "post": {
+        "operationId": "Cluster_DiffConfig",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/cephClusterConfigDiffResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/cephClusterConfigDiffRequest"
+            }
+          }
+        ],
+        "tags": [
+          "Cluster"
+        ]
+      }
+    },
+    "/api/v1/cluster/config/dump": {
+      "get": {
+        "operationId": "Cluster_GetConfigDump",
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "$ref": "#/definitions/cephClusterConfigOption"
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googlerpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "Cluster"
+        ]
+      }
     }
   },
   "definitions": {
@@ -2438,6 +2528,136 @@
           "additionalProperties": {
             "$ref": "#/definitions/cephCephStatusService"
           }
+        }
+      }
+    },
+    "cephClusterConfigApplyRequest": {
+      "type": "object",
+      "properties": {
+        "desired": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/cephClusterConfigOption"
+          }
+        },
+        "prune": {
+          "type": "boolean"
+        },
+        "dryRun": {
+          "type": "boolean"
+        }
+      }
+    },
+    "cephClusterConfigApplyResponse": {
+      "type": "object",
+      "properties": {
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/cephClusterConfigChange"
+          }
+        },
+        "dryRun": {
+          "type": "boolean"
+        }
+      }
+    },
+    "cephClusterConfigChange": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "$ref": "#/definitions/cephClusterConfigChangeOperation"
+        },
+        "current": {
+          "$ref": "#/definitions/cephClusterConfigOption"
+        },
+        "desired": {
+          "$ref": "#/definitions/cephClusterConfigOption"
+        },
+        "permissionRequired": {
+          "type": "string"
+        },
+        "applied": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "cephClusterConfigChangeOperation": {
+      "type": "string",
+      "enum": [
+        "NOOP",
+        "SET",
+        "RM"
+      ],
+      "default": "NOOP"
+    },
+    "cephClusterConfigDiffRequest": {
+      "type": "object",
+      "properties": {
+        "desired": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/cephClusterConfigOption"
+          }
+        },
+        "prune": {
+          "type": "boolean"
+        }
+      }
+    },
+    "cephClusterConfigDiffResponse": {
+      "type": "object",
+      "properties": {
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/cephClusterConfigChange"
+          }
+        }
+      }
+    },
+    "cephClusterConfigDump": {
+      "type": "object",
+      "properties": {
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/cephClusterConfigOption"
+          }
+        }
+      }
+    },
+    "cephClusterConfigOption": {
+      "type": "object",
+      "properties": {
+        "who": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string"
+        },
+        "mask": {
+          "type": "string"
+        },
+        "section": {
+          "type": "string"
+        },
+        "canUpdateAtRuntime": {
+          "type": "boolean"
         }
       }
     },
