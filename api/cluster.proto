@@ -157,13 +157,13 @@ message SearchConfigResponse {
 }
 
 message ClusterConfigOption {
-    string who = 1;
+    string section = 1;
     string name = 2;
     string value = 3;
     string level = 4;
-    string mask = 5;
-    string section = 6;
-    bool can_update_at_runtime = 7;
+    optional bool can_update_at_runtime = 5 [json_name = "can_update_at_runtime"];
+    optional string mask = 6;
+    string who = 7;
 }
 
 message ClusterConfigDump {

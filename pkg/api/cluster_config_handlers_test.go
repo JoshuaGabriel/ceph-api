@@ -26,7 +26,7 @@ func TestNormalizeConfigDump(t *testing.T) {
 	if len(got) != 2 {
 		t.Fatalf("options len = %d, want 2", len(got))
 	}
-	if got[0].Section != "global" || got[0].Name != "mon_allow_pool_delete" || got[0].Value != "false" || got[0].Mask != "class:ssd" {
+	if got[0].Section != "global" || got[0].Name != "mon_allow_pool_delete" || got[0].Value != "false" || got[0].GetMask() != "class:ssd" {
 		t.Fatalf("first option = %+v", got[0])
 	}
 	if got[1].Section != "osd" || got[1].Name != "debug_osd" || got[1].Value != "1/5" || got[1].Level != "advanced" {

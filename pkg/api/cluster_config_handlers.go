@@ -27,8 +27,8 @@ type cephConfigDumpEntry struct {
 	Name               string          `json:"name"`
 	Value              json.RawMessage `json:"value"`
 	Level              string          `json:"level"`
-	CanUpdateAtRuntime bool            `json:"can_update_at_runtime"`
-	Mask               string          `json:"mask"`
+	CanUpdateAtRuntime *bool           `json:"can_update_at_runtime"`
+	Mask               *string         `json:"mask"`
 }
 
 func (c *clusterAPI) GetConfigDump(ctx context.Context, _ *emptypb.Empty) (*pb.ClusterConfigDump, error) {
@@ -248,9 +248,17 @@ func normalizeConfigOption(option *pb.ClusterConfigOption) *pb.ClusterConfigOpti
 		Name:               strings.TrimSpace(option.GetName()),
 		Value:              strings.TrimSpace(option.GetValue()),
 		Level:              strings.TrimSpace(option.GetLevel()),
-		CanUpdateAtRuntime: option.GetCanUpdateAtRuntime(),
-		Mask:               strings.TrimSpace(option.GetMask()),
+		CanUpdateAtRuntime: boolPtr(option.GetCanUpdateAtRuntime()),
+		Mask:               stringPtr(strings.TrimSpace(option.GetMask())),
 	}
+}
+
+func boolPtr(v bool) *bool {
+	return &v
+}
+
+func stringPtr(v string) *string {
+	return &v
 }
 
 func sortConfigOptions(options []*pb.ClusterConfigOption) {

@@ -2638,7 +2638,7 @@
     "cephClusterConfigOption": {
       "type": "object",
       "properties": {
-        "who": {
+        "section": {
           "type": "string"
         },
         "name": {
@@ -2650,14 +2650,14 @@
         "level": {
           "type": "string"
         },
+        "can_update_at_runtime": {
+          "type": "boolean"
+        },
         "mask": {
           "type": "string"
         },
-        "section": {
+        "who": {
           "type": "string"
-        },
-        "canUpdateAtRuntime": {
-          "type": "boolean"
         }
       }
     },
